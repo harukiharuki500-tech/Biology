@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>БиоЭрдэм</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2230;
+      --border: #2a3444;
+      --green: #39d353;
+      --teal: #1abc9c;
+      --blue: #58a6ff;
+      --red: #f85149;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,17,23,0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 56px;
+    }
+    .logo { font-weight: 800; font-size: 1.1rem; color: var(--green); }
+    nav { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 3px; }
+    .nav-btn {
+      font-size: 0.75rem; font-weight: 500;
+      padding: 5px 10px; border-radius: 99px;
+      border: none; cursor: pointer;
+      color: var(--muted); background: transparent;
+    }
+    .nav-btn.active { background: var(--green); color: #000; font-weight: 700; }
+    .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--red); color: #fff;
+      font-size: 0.6rem; font-weight: 700;
+      width: 14px; height: 14px; border-radius: 50%; margin-left: 3px;
+    }
+    main { padding: 16px 12px; max-width: 780px; margin: 0 auto; }
+    .section { display: none; animation: fadeIn 0.3s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+    .page-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; }
+    .page-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 20px; }
+    .grade-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .grade-btn {
+      font-size: 0.78rem; font-weight: 500;
+      padding: 5px 13px; border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); cursor: pointer;
+    }
+    .grade-btn.active { background: var(--teal); border-color: var(--teal); color: #000; font-weight: 700; }
+    .lesson-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+    .lesson-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; cursor: pointer;
+    }
+    .lesson-icon { font-size: 2rem; margin-bottom: 8px; }
+    .lesson-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+    .lesson-grade { font-size: 0.72rem; color: var(--muted); }
+    .lesson-grade span { color: var(--teal); font-weight: 600; }
+    .lesson-detail { display: none; }
+    .lesson-detail.active { display: block; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.82rem; color: var(--muted);
+      background: none; border: 1px solid var(--border);
+      border-radius: 99px; padding: 6px 13px;
+      cursor: pointer; margin-bottom: 16px;
+    }
+    .detail-header {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+    }
+    .detail-icon { font-size: 2.5rem; margin-bottom: 8px; }
+    .detail-title { font-size: 1.3rem; font-weight: 800; }
+    .detail-badge {
+      display: inline-flex; align-items: center;
+      background: rgba(26,188,156,0.15); border: 1px solid var(--teal);
+      color: var(--teal); font-size: 0.72rem; font-weight: 600;
+      padding: 2px 10px; border-radius: 99px; margin-top: 6px;
+    }
+    .content-block {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+    }
+    .content-block h3 { font-size: 0.95rem; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+    .content-block p { line-height: 1.7; font-size: 0.88rem; }
+    .content-block ul { padding-left: 18px; }
+    .content-block ul li { margin-bottom: 5px; line-height: 1.65; font-size: 0.88rem; }
+    .key-term {
+      display: inline-block;
+      background: rgba(57,211,83,0.1); border: 1px solid rgba(57,211,83,0.3);
+      color: var(--green); font-size: 0.78rem; font-weight: 600;
+      padding: 2px 8px; border-radius: 4px; margin: 2px;
+    }
+    .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 18px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; text-align: center;
+    }
+    .stat-val { font-size: 1.5rem; font-weight: 800; }
+    .stat-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .score-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 99px; padding: 5px 13px; font-size: 0.8rem; font-weight: 600;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .question-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 14px;
+    }
+    .q-number { font-size: 0.72rem; font-weight: 600; color: var(--teal); letter-spacing: 0.08em; margin-bottom: 6px; }
+    .q-text { font-size: 0.95rem; font-weight: 500; line-height: 1.6; margin-bottom: 16px; }
+    .choices { display: flex; flex-direction: column; gap: 9px; }
+    .choice-btn {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 11px 14px;
+      cursor: pointer; text-align: left;
+      font-size: 0.88rem; color: var(--text); width: 100%;
+      font-family: sans-serif;
+    }
+    .choice-label {
+      width: 26px; height: 26px; border-radius: 6px;
+      background: var(--border); color: var(--text);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.78rem; flex-shrink: 0;
+    }
+    .choice-btn.correct { border-color: var(--green); background: rgba(57,211,83,0.1); }
+    .choice-btn.correct .choice-label { background: var(--green); color: #000; }
+    .choice-btn.wrong { border-color: var(--red); background: rgba(248,81,73,0.1); }
+    .choice-btn.wrong .choice-label { background: var(--red); color: #fff; }
+    .choice-btn:disabled { cursor: not-allowed; }
+    .explanation-box {
+      background: rgba(26,188,156,0.08); border: 1px solid rgba(26,188,156,0.3);
+      border-radius: var(--radius-sm); padding: 12px; margin-top: 12px;
+      font-size: 0.85rem; line-height: 1.6; display: none;
+    }
+    .explanation-box.show { display: block; }
+    .explanation-box strong { color: var(--teal); }
+    .next-btn {
+      width: 100%; margin-top: 12px;
+      background: linear-gradient(135deg, var(--teal), var(--green));
+      color: #000; font-weight: 700; font-size: 0.92rem;
+      border: none; border-radius: var(--radius-sm);
+      padding: 12px; cursor: pointer; display: none;
+    }
+    .next-btn.show { display: block; }
+    .exam-setup {
+      text-align: center; padding: 36px 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .exam-setup-icon { font-size: 3rem; margin-bottom: 14px; }
+    .exam-setup h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+    .exam-setup p { color: var(--muted); font-size: 0.87rem; margin-bottom: 24px; line-height: 1.6; }
+    .exam-info-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 24px; }
+    .exam-info-item { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 8px; }
+    .exam-info-item .val { font-size: 1.3rem; font-weight: 800; color: var(--teal); }
+    .exam-info-item .lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .start-exam-btn {
+      background: linear-gradient(135deg, var(--teal), var(--green));
+      color: #000; font-weight: 700; font-size: 0.95rem;
+      border: none; border-radius: var(--radius-sm);
+      padding: 13px 36px; cursor: pointer;
+    }
+    .exam-running { display: none; }
+    .exam-running.active { display: block; }
+    .exam-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 11px 16px; margin-bottom: 14px;
+    }
+    .exam-progress-text { font-size: 0.82rem; color: var(--muted); }
+    .exam-progress-text span { color: var(--text); font-weight: 600; }
+    .exam-timer { font-size: 1rem; font-weight: 800; }
+    .exam-timer.ok { color: var(--green); }
+    .exam-timer.warning { color: var(--red); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+    .exam-progress-bar { height: 4px; background: var(--border); border-radius: 99px; margin-bottom: 16px; overflow: hidden; }
+    .exam-progress-fill { height: 100%; background: linear-gradient(90deg,var(--teal),var(--green)); border-radius: 99px; transition: width 0.4s; }
+    .exam-result { display: none; text-align: center; padding: 36px 16px; }
+    .exam-result.active { display: block; }
+    .result-circle {
+      width: 110px; height: 110px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin: 0 auto 18px;
+    }
+    .result-circle.pass { background: rgba(57,211,83,0.15); border: 3px solid var(--green); }
+    .result-circle.fail { background: rgba(248,81,73,0.15); border: 3px solid var(--red); }
+    .result-score { font-size: 1.9rem; font-weight: 800; }
+    .result-total { font-size: 0.78rem; color: var(--muted); }
+    .result-message { font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; }
+    .result-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
+    .result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .result-btn {
+      font-weight: 600; font-size: 0.88rem;
+      padding: 10px 22px; border-radius: var(--radius-sm);
+      cursor: pointer; border: none; font-family: sans-serif;
+    }
+    .result-btn.primary { background: var(--green); color: #000; }
+    .result-btn.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .errors-empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+    .errors-empty .icon { font-size: 2.8rem; margin-bottom: 10px; }
+    .error-card {
+      background: var(--surface); border: 1px solid rgba(248,81,73,0.3);
+      border-left: 4px solid var(--red); border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 10px;
+    }
+    .error-q { font-size: 0.88rem; font-weight: 500; margin-bottom: 7px; line-height: 1.5; }
+    .error-answers { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 7px; }
+    .error-pill {
+      font-size: 0.72rem; padding: 3px 9px; border-radius: 99px; font-weight: 600;
+    }
+    .error-pill.your { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+    .error-pill.correct { background: rgba(57,211,83,0.15); color: var(--green); border: 1px solid rgba(57,211,83,0.3); }
+    .error-explain { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+    .clear-btn {
+      background: rgba(248,81,73,0.1); color: var(--red);
+      border: 1px solid rgba(248,81,73,0.3); border-radius: var(--radius-sm);
+      padding: 8px 18px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; margin-bottom: 16px; font-family: sans-serif;
+    }
+    footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.75rem; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🧬 БиоЭрдэм</div>
+  <nav>
+    <button class="nav-btn active" onclick="showSection('lessons')">📚 Хичээл</button>
+    <button class="nav-btn" onclick="showSection('quiz')">✏️ Тест</button>
+    <button class="nav-btn" onclick="showSection('exam')">🎯 Шалгалт</button>
+    <button class="nav-btn" id="errNav" onclick="showSection('errors')">❌ Алдаа</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ХИЧЭЭЛ -->
+  <section id="sec-lessons" class="section active">
+    <div class="page-title">📚 Хичээлүүд</div>
+    <p class="page-sub">Ангиараа шүүж сэдэвт орно уу</p>
+    <div class="grade-filter">
+      <button class="grade-btn active" onclick="filterGrade('all',this)">Бүгд</button>
+      <button class="grade-btn" onclick="filterGrade('6-7',this)">6–7 анги</button>
+      <button class="grade-btn" onclick="filterGrade('8-9',this)">8–9 анги</button>
+      <button class="grade-btn" onclick="filterGrade('10-11',this)">10–11 анги</button>
+      <button class="grade-btn" onclick="filterGrade('12',this)">12 анги</button>
+    </div>
+    <div class="lesson-grid" id="lessonGrid"></div>
+    <div class="lesson-detail" id="lessonDetail">
+      <button class="back-btn" onclick="closeLesson()">← Буцах</button>
+      <div id="lessonContent"></div>
+    </div>
+  </section>
+
+  <!-- ТЕСТ -->
+  <section id="sec-quiz" class="section">
+    <div class="quiz-header">
+      <div>
+        <div class="page-title">✏️ Дасгал Тест</div>
+        <p class="page-sub" style="margin-bottom:0">Хариулж шалга</p>
+      </div>
+      <div class="score-pill"><div class="dot"></div><span id="scoreText">0/0</span></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" id="sCorrect" style="color:var(--green)">0</div><div class="stat-lbl">Зөв</div></div>
+      <div class="stat-card"><div class="stat-val" id="sWrong" style="color:var(--red)">0</div><div class="stat-lbl">Буруу</div></div>
+      <div class="stat-card"><div class="stat-val" id="sPct" style="color:var(--blue)">—</div><div class="stat-lbl">Хувь</div></div>
+    </div>
+    <div class="question-card">
+      <div class="q-number" id="qNum">Асуулт 1</div>
+      <div class="q-text" id="qText"></div>
+      <div class="choices" id="qChoices"></div>
+      <div class="explanation-box" id="qExplain"></div>
+      <button class="next-btn" id="qNext" onclick="nextQ()">Дараагийн →</button>
+    </div>
+  </section>
+
+  <!-- ШАЛГАЛТ -->
+  <section id="sec-exam" class="section">
+    <div class="exam-setup" id="examSetup">
+      <div class="exam-setup-icon">🎯</div>
+      <h2>Шалгалтын Горим</h2>
+      <p>10 асуулт, 5 минут. Дуусахад оноо харагдана.</p>
+      <div class="exam-info-grid">
+        <div class="exam-info-item"><div class="val">10</div><div class="lbl">Асуулт</div></div>
+        <div class="exam-info-item"><div class="val">5:00</div><div class="lbl">Хугацаа</div></div>
+        <div class="exam-info-item"><div class="val">70%</div><div class="lbl">Тэнцэх</div></div>
+      </div>
+      <button class="start-exam-btn" onclick="startExam()">Эхлэх →</button>
+    </div>
+    <div class="exam-running" id="examRun">
+      <div class="exam-topbar">
+        <div class="exam-progress-text">Асуулт <span id="eCur">1</span>/<span id="eTotal">10</span></div>
+        <div class="exam-timer ok" id="eTimer">⏱ 5:00</div>
+      </div>
+      <div class="exam-progress-bar"><div class="exam-progress-fill" id="eBar" style="width:0%"></div></div>
+      <div class="question-card">
+        <div class="q-number" id="eQNum">Асуулт 1</div>
+        <div class="q-text" id="eQText"></div>
+        <div class="choices" id="eChoices"></div>
+        <div class="explanation-box" id="eExplain"></div>
+        <button class="next-btn" id="eNext" onclick="nextExamQ()">Дараагийн →</button>
+      </div>
+    </div>
+    <div class="exam-result" id="examResult">
+      <div class="result-circle" id="rCircle">
+        <div class="result-score" id="rScore">0</div>
+        <div class="result-total" id="rTotal">/10</div>
+      </div>
+      <div class="result-message" id="rMsg"></div>
+      <div class="result-sub" id="rSub"></div>
+      <div class="result-actions">
+        <button class="result-btn primary" onclick="restartExam()">🔄 Дахин</button>
+        <button class="result-btn secondary" onclick="showSection('errors')">❌ Алдаа харах</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- АЛДАА -->
+  <section id="sec-errors" class="section">
+    <div class="page-title">❌ Миний Алдаа</div>
+    <p class="page-sub">Буруу хариулсан асуултууд</p>
+    <div id="errorsContent"></div>
+  </section>
+
+</main>
+
+<footer>БиоЭрдэм © 2025</footer>
+
+<script>
+var LESSONS = [
+  { id:1, grade:"6-7", icon:"🔬", title:"Эс — Амьдралын Үндэс",
+    content:[
+      { h:"🔬 Эс гэж юу вэ?", p:"Эс бол бүх амьд организмын үндсэн бүтцийн нэгж. Роберт Хук 1665 онд анх нэрлэсэн." },
+      { h:"🧩 Эсийн бүрдэл хэсгүүд", l:["Эсийн мембран — хамгаалалт, бодис зохицуулалт","Цөм — ДНХ агуулна","Митохондри — АТФ үйлдвэрлэнэ","Рибосом — уураг нийлэгжүүлнэ","Хлоропласт — фотосинтез (ургамалд)"] },
+      { h:"🌿 Ургамал vs Амьтны эс", l:["Ургамалд: Эсийн хана, Хлоропласт, Том вакуоль","Амьтанд: эдгээр байхгүй"] },
+      { h:"💡 Нэр томъёо", k:["Эс","Мембран","Цөм","Митохондри","Хлоропласт","Рибосом"] }
+    ]
+  },
+  { id:2, grade:"10-11", icon:"🧬", title:"ДНХ ба Генетик",
+    content:[
+      { h:"🧬 ДНХ гэж юу вэ?", p:"Дезоксирибонуклейн хүчил — удамшлын мэдээлэл агуулсан давхар эргэлт бүтэцтэй молекул. Уотсон-Крик 1953 онд нээсэн." },
+      { h:"🔤 Суурь хослол", l:["A (Аденин) ↔ T (Тимин)","G (Гуанин) ↔ C (Цитозин)"] },
+      { h:"🔬 Уургийн нийлэгжил", l:["Транскрипц: ДНХ → мРНХ","Трансляц: мРНХ → Уураг","Рибосом нь трансляц явуулна"] },
+      { h:"💡 Нэр томъёо", k:["ДНХ","Ген","Хромосом","Аденин","Транскрипц","Трансляц"] }
+    ]
+  },
+  { id:3, grade:"10-11", icon:"🔄", title:"Митоз ба Мейоз",
+    content:[
+      { h:"🔄 Митоз", p:"Нэг эс → 2 охин эс. Охин эсүүд эхтэй адил хромосомтой (2n). Өсөлт, нөхөн сэргэлтэд." },
+      { h:"🌸 Мейоз", p:"2 удаагийн хуваагдал → 4 охин эс. Хромосом хагасдана (n). Бэлгийн эс үүсгэнэ." },
+      { h:"⚖️ Ялгаа", l:["Митоз: 2 эс, диплойд (2n)","Мейоз: 4 эс, гаплойд (n)","Митоз — өсөлт; Мейоз — үржил"] },
+      { h:"💡 Нэр томъёо", k:["Митоз","Мейоз","Диплойд","Гаплойд","Гамет","Профаз"] }
+    ]
+  },
+  { id:4, grade:"8-9", icon:"💨", title:"Эсийн Амьсгал",
+    content:[
+      { h:"💨 Аэроб амьсгал", p:"C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + 36-38 АТФ. Митохондрид явагдана." },
+      { h:"🔥 3 үе шат", l:["Гликолиз — цитоплазмд, 2 АТФ","Кребсийн мөчлөг — 2 АТФ","Исэлдэлтийн фосфоржилт — 32-34 АТФ"] },
+      { h:"🫙 Анаэроб амьсгал", l:["Лактатын ферментаци — булчинд","Спиртийн ферментаци — мөөгөнцөрт","Ердөө 2 АТФ"] },
+      { h:"💡 Нэр томъёо", k:["АТФ","Глюкоз","Гликолиз","Аэроб","Анаэроб","Ферментаци"] }
+    ]
+  },
+  { id:5, grade:"6-7", icon:"🌿", title:"Ургамлын Бүтэц",
+    content:[
+      { h:"🌿 Үндсэн хэсгүүд", l:["Үндэс — ус, эрдэс шим тэжээл шингээнэ","Иш — бодис дамжуулна","Навч — фотосинтез","Цэцэг — үржил","Жимс — үр хамгаалалт"] },
+      { h:"🚰 Дамжуулах тогтолцоо", l:["Ксилем — ус, эрдэс бодис дээшээ","Флоэм — глюкоз бүх тийш"] },
+      { h:"💡 Нэр томъёо", k:["Үндэс","Иш","Навч","Ксилем","Флоэм","Стоматы"] }
+    ]
+  },
+  { id:6, grade:"7-8", icon:"☀️", title:"Фотосинтез",
+    content:[
+      { h:"☀️ Тэгшитгэл", p:"6CO₂ + 6H₂O + нарны гэрэл → C₆H₁₂O₆ + 6O₂" },
+      { h:"🔆 2 үе шат", l:["Гэрлийн урвал — тилакойдад, АТФ үүснэ","Кальвины мөчлөг — стромад, глюкоз үүснэ"] },
+      { h:"🌡️ Нөлөөлөгч хүчин зүйл", l:["Гэрлийн эрч хүч","CO₂ концентраци","Температур","Усны хэмжээ"] },
+      { h:"💡 Нэр томъёо", k:["Фотосинтез","Хлорофилл","Хлоропласт","CO₂","Глюкоз","Тилакойд"] }
+    ]
+  },
+  { id:7, grade:"8-9", icon:"🫀", title:"Хүний Дотоод Эрхтэн",
+    content:[
+      { h:"🫀 Зүрх-Судас", l:["Зүрх — 4 танхимтай булчин эрхтэн","Артери — зүрхнээс биен рүү","Вена — биенээс зүрх рүү"] },
+      { h:"🫁 Амьсгал", l:["Уушиг — O₂/CO₂ солилцоо","Альвеол — жижиг уут нэгж","Диафрагм — амьсгалын булчин"] },
+      { h:"🧠 Мэдрэл", l:["Тархи — бодох, мэдрэх","Нейрон — цахилгаан дохио дамжуулна","Синапс — нейрон хоорондын холбоо"] },
+      { h:"💡 Нэр томъёо", k:["Зүрх","Альвеол","Нейрон","Синапс","Артери","Диафрагм"] }
+    ]
+  },
+  { id:8, grade:"9-10", icon:"🌍", title:"Экосистем",
+    content:[
+      { h:"🌍 Трофик түвшин", l:["Үйлдвэрлэгч — ургамал","1-р хэрэглэгч — өвсөн тэжээлт","2-р хэрэглэгч — махчин","Задлагч — нян, мөөг"] },
+      { h:"♻️ Бодисын эргэлт", l:["Нүүрстөрөгч — фотосинтез, амьсгал","Азот — нянгийн фиксаци","Ус — ууршилт, хур тунадас"] },
+      { h:"💡 Нэр томъёо", k:["Экосистем","Трофик","Задлагч","Үйлдвэрлэгч","Биом"] }
+    ]
+  },
+  { id:9, grade:"11-12", icon:"🦎", title:"Хувьсал — Дарвин",
+    content:[
+      { h:"🦎 Дарвины онол", p:"Чарлз Дарвин 1859 онд байгалийн шалгарлын онолыг тодорхойлсон. Орчинд тохирсон нь амьд үлдэнэ." },
+      { h:"🔑 4 зарчим", l:["Хувьсах чанар — ялгаа байдаг","Удамшил — шинж дамжина","Амьдралын тэмцэл — нөөц хязгаартай","Байгалийн шалгарал — тохирсон нь үлдэнэ"] },
+      { h:"💡 Нэр томъёо", k:["Хувьсал","Байгалийн шалгарал","Мутаци","Адаптаци","Фоссил"] }
+    ]
+  },
+  { id:10, grade:"9-10", icon:"🦠", title:"Микробиологи",
+    content:[
+      { h:"🦠 Прокариот vs Эукариот", l:["Прокариот — цөмгүй (бактери)","Эукариот — цөмтэй (ургамал, амьтан)","Вирус — нуклейн хүчил + уургийн бүрхэвч"] },
+      { h:"💊 Дархлаа", l:["Антиген — дархлаа өдөөдөг гадны бодис","Антибиет — бактерийн эсрэг эм","Вакцин — урьдчилан дархлааждаг"] },
+      { h:"💡 Нэр томъёо", k:["Бактери","Вирус","Антиген","Вакцин","Дархлаа"] }
+    ]
+  },
+  { id:11, grade:"6-7", icon:"🐾", title:"Амьтны Ангилал",
+    content:[
+      { h:"📚 Үндсэн ангилал", l:["Хэрхэс — 6 хөл, 3 хэсгийн бие","Загас — хясаа, утас","Хоёр нутагтан — ус ба газар","Мөлхөгч — хурц хайрс","Шувуу — далавч, өд","Хөхтөн — сүү, үс"] },
+      { h:"🔬 Нэршил", p:"Карл Линней хоёр нэртэй нэршил боловсруулсан: Genus + species. Жишээ: Homo sapiens." },
+      { h:"💡 Нэр томъёо", k:["Хэрхэс","Загас","Шувуу","Хөхтөн","Линней","Зүйл"] }
+    ]
+  },
+  { id:12, grade:"6-8", icon:"🌺", title:"Ургамлын Ангилал",
+    content:[
+      { h:"🌺 Үндсэн бүлгүүд", l:["Замаг — усанд","Хаг — судасгүй","Хялгана — спороор үрждэг","Шилмүүст — нарс, хуш","Цэцэглэдэг — жимсэн үртэй"] },
+      { h:"☘️ Нэг ба хоёр цацрагтан", l:["Нэг цацрагтан: будаа, вандан","Хоёр цацрагтан: улаан лооль, хурган чих"] },
+      { h:"💡 Нэр томъёо", k:["Замаг","Хялгана","Шилмүүст","Цэцэглэдэг","Спор"] }
+    ]
+  }
+];
+
+var QUESTIONS = [
+  { q:"Эс дотор АТФ үйлдвэрлэдэг органелл аль нь вэ?", c:["A. Рибосом","B. Митохондри","C. Вакуоль","D. Лизосом"], a:1, e:"Митохондри нь аэроб амьсгалд АТФ үйлдвэрлэдэг." },
+  { q:"Роберт Хук эсийг хэдэн онд нэрлэсэн бэ?", c:["A. 1543","B. 1665","C. 1700","D. 1830"], a:1, e:"1665 онд наргилааны материалыг ажиглаж эсийг нэрлэсэн." },
+  { q:"Ургамлын эсэд байдаг боловч амьтны эсэд байхгүй органелл?", c:["A. Митохондри","B. Рибосом","C. Хлоропласт","D. Цитоплазм"], a:2, e:"Хлоропласт нь фотосинтез явуулдаг, зөвхөн ургамалд байна." },
+  { q:"ДНХ-д Аденин (A) ямар суурьтай хослодог вэ?", c:["A. Цитозин","B. Гуанин","C. Тимин","D. Урацил"], a:2, e:"ДНХ-д A-T, G-C хослол байдаг." },
+  { q:"ДНХ-ийн давхар эргэлт бүтцийг хэн нээсэн бэ?", c:["A. Менделев","B. Дарвин","C. Уотсон-Крик","D. Пастер"], a:2, e:"Уотсон ба Крик 1953 онд нээж Нобелийн шагнал авсан." },
+  { q:"Транскрипцид юу үүсдэг вэ?", c:["A. ДНХ хоёрддог","B. мРНХ үүсдэг","C. Уураг нийлэгждэг","D. АТФ үүсдэг"], a:1, e:"Транскрипцид ДНХ загвар дээр мРНХ нийлэгждэг." },
+  { q:"Хүн хэдэн хромосомтой вэ?", c:["A. 23","B. 44","C. 46","D. 48"], a:2, e:"Хүний соматик эс 23 хос = 46 хромосомтой." },
+  { q:"Митозын дараа хэдэн охин эс үүсдэг вэ?", c:["A. 1","B. 2","C. 4","D. 8"], a:1, e:"Митоз — 1 эсээс адилхан 2 охин эс үүснэ." },
+  { q:"Мейоз ямар зорилгоор явагддаг вэ?", c:["A. Шарх эдгэх","B. Бэлгийн эс үүсэх","C. Хавдар ургах","D. Ясны өсөлт"], a:1, e:"Мейоз нь гамет (сперм, өндгөн эс) үүсгэхэд явагдана." },
+  { q:"Мейозын дараа хромосомын тоо (хүнд)?", c:["A. 46","B. 92","C. 23","D. 12"], a:2, e:"Мейозын дараа хромосом хагасдана: n=23." },
+  { q:"Аэроб амьсгалд глюкозоос хэдэн АТФ үүсдэг вэ?", c:["A. 2","B. 10","C. 36-38","D. 100"], a:2, e:"Аэроб амьсгалд нэг глюкозоос 36-38 АТФ үүснэ." },
+  { q:"Гликолиз эсийн аль хэсэгт явагддаг вэ?", c:["A. Митохондрид","B. Цитоплазмд","C. Цөмд","D. Хлоропластад"], a:1, e:"Гликолиз цитоплазмд явагдана." },
+  { q:"Фотосинтезийн гол бүтээгдэхүүн юу вэ?", c:["A. CO₂","B. O₂","C. Глюкоз","D. Ус"], a:2, e:"6CO₂+6H₂O → C₆H₁₂O₆+6O₂. Глюкоз гол органик бүтээгдэхүүн." },
+  { q:"Фотосинтезт гэрэл шингээдэг органелл?", c:["A. Митохондри","B. Рибосом","C. Хлоропласт","D. Вакуоль"], a:2, e:"Хлоропласт нь хлорофилл агуулж гэрэл шингээнэ." },
+  { q:"Стоматы ямар үүрэгтэй вэ?", c:["A. Ус шингээх","B. Хийн солилцоо зохицуулах","C. Гэрэл шингээх","D. Бодис задлах"], a:1, e:"Стоматы нь CO₂ орж, O₂ гарах хийн солилцоог зохицуулна." },
+  { q:"Хүний зүрх хэдэн танхимтай вэ?", c:["A. 2","B. 3","C. 4","D. 6"], a:2, e:"Хүний зүрх 4 танхимтай: 2 ховдол, 2 тасалгаа." },
+  { q:"Уушигны хий солилцоо явагддаг нэгж?", c:["A. Альвеол","B. Нейрон","C. Нефрон","D. Артери"], a:0, e:"Альвеол нь уушигны жижиг уут нэгж, O₂/CO₂ солилцоо явагдана." },
+  { q:"Нейрон хоорондын химийн холбоог юу гэдэг вэ?", c:["A. Альвеол","B. Митохондри","C. Синапс","D. Вакуоль"], a:2, e:"Синапс нь нейрон хоорондын химийн холбоо." },
+  { q:"Цусыг зүрхнээс биен рүү тээвэрлэдэг судас?", c:["A. Вена","B. Артери","C. Хялгасан судас","D. Лимф"], a:1, e:"Артери нь зүрхнээс O₂ агуулсан цусыг биен рүү зөөнө." },
+  { q:"Экосистемд үйлдвэрлэгч гэж аль нь вэ?", c:["A. Чоно","B. Загас","C. Ургамал","D. Мөөг"], a:2, e:"Ургамал нь нарны эрчим хүч ашиглан органик бодис үйлдвэрлэнэ." },
+  { q:"Органик бодис задалдаг организм?", c:["A. Хэрэглэгч","B. Үйлдвэрлэгч","C. Задлагч","D. Зохицуулагч"], a:2, e:"Нян, мөөг нь задлагч бөгөөд үхсэн бодисыг задлана." },
+  { q:"Нүүрстөрөгчийн эргэлтэд CO₂-ийг шингээдэг процесс?", c:["A. Амьсгал","B. Фотосинтез","C. Ферментаци","D. Задралт"], a:1, e:"Ургамал фотосинтезээр CO₂ шингээж органик бодис үйлдвэрлэнэ." },
+  { q:"Байгалийн шалгарлын онолыг дэвшүүлсэн хэн бэ?", c:["A. Пастер","B. Мендель","C. Дарвин","D. Линней"], a:2, e:"Чарлз Дарвин 1859 онд байгалийн шалгарлын онолыг дэвшүүлсэн." },
+  { q:"Чулуужсан үлдэгдлийг юу гэдэг вэ?", c:["A. ДНХ","B. Фоссил","C. Антиген","D. Ген"], a:1, e:"Фоссил нь хувьслын хамгийн шууд нотолгоо." },
+  { q:"Орчинд тохирсон шинж чанарыг юу гэдэг вэ?", c:["A. Мутаци","B. Адаптаци","C. Транскрипц","D. Митоз"], a:1, e:"Адаптаци нь орчинд тохирсон байдлаар хувьсан өрчлөгдөх үзэгдэл." },
+  { q:"Вирус ямар бүтэцтэй вэ?", c:["A. Цөм+Митохондри","B. Нуклейн хүчил+Уургийн бүрхэвч","C. Мембран+Рибосом","D. Хлоропласт+Вакуоль"], a:1, e:"Вирус нь эс биш: нуклейн хүчил + капсид (уургийн бүрхэвч)." },
+  { q:"Вакцин яаж ажилладаг вэ?", c:["A. Бактери устгана","B. Биеийг урьдчилан дархлааждаг","C. Вирус задлана","D. Өвдөлт намддаг"], a:1, e:"Вакцин нь биеийн дархлааг сургаж ирээдүйд хурдан хариу үзүүлэх боломж олгоно." },
+  { q:"Прокариот эукариотоос юугаараа ялгагдах вэ?", c:["A. Митохондри байхгүй","B. Жинхэнэ цөмгүй","C. Мембран байхгүй","D. РНХ байхгүй"], a:1, e:"Прокариот (бактери) нь жинхэнэ цөмгүй." },
+  { q:"Ксилемийн үүрэг юу вэ?", c:["A. Глюкоз тараах","B. Ус, эрдэс бодис тээвэрлэх","C. Уураг нийлэгжүүлэх","D. Фотосинтез"], a:1, e:"Ксилем нь үндэснээс навч хүртэл ус тээвэрлэнэ." },
+  { q:"Карл Линней ямар нэршлийн систем боловсруулсан?", c:["A. Нэг нэртэй","B. Гурван нэртэй","C. Хоёр нэртэй","D. Тоон кодтой"], a:2, e:"Binomial: Genus + species. Жишээ: Homo sapiens." },
+  { q:"Лактатын ферментаци ямар нөхцөлд явагдах вэ?", c:["A. O₂ их байхад","B. O₂ хомс байхад","C. Гэрэл байхад","D. Давс байхад"], a:1, e:"Ширүүн дасгалын үед O₂ дутагдаж лактатын ферментаци явагдана." },
+  { q:"Аэроб амьсгалын бүтээгдэхүүнүүд?", c:["A. Глюкоз+O₂","B. CO₂+H₂O+АТФ","C. O₂+АТФ","D. Глюкоз+CO₂"], a:1, e:"C₆H₁₂O₆+6O₂ → 6CO₂+6H₂O+АТФ." },
+  { q:"Мейозын 4 охин эсийн хромосомын байдал?", c:["A. Диплойд (2n)","B. Гаплойд (n)","C. Триплойд (3n)","D. Хромосомгүй"], a:1, e:"Мейоз хромосомыг хагасруулдаг тул охин эсүүд гаплойд (n)." },
+  { q:"Фотосинтезийн гэрлийн урвал хаана явагдах вэ?", c:["A. Строма","B. Тилакойд мембран","C. Эсийн мембран","D. Цитоплазм"], a:1, e:"Гэрлийн урвал тилакойдад, Кальвины мөчлөг стромад явагдана." },
+  { q:"Рибосомын үндсэн үүрэг?", c:["A. АТФ үйлдвэрлэх","B. Уураг нийлэгжүүлэх","C. Хог устгах","D. Гэрэл шингээх"], a:1, e:"Рибосом нь мРНХ-ийн дагуу уураг нийлэгжүүлнэ." }
+];
+
+// ===== STATE =====
+var qs = { shuffled:[], cur:0, correct:0, wrong:0, answered:false };
+var es = { questions:[], cur:0, score:0, timer:null, secs:300, done:false };
+
+// ===== HELPERS =====
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i=a.length-1;i>0;i--) { var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function getErrs() { try { return JSON.parse(localStorage.getItem('bio_err')||'[]'); } catch(e){ return []; } }
+function saveErr(obj) {
+  var errs=getErrs();
+  if (!errs.find(function(e){ return e.q===obj.q; })) errs.push(obj);
+  localStorage.setItem('bio_err', JSON.stringify(errs));
+  updateBadge();
+}
+function clearErrs() { localStorage.removeItem('bio_err'); updateBadge(); renderErrors(); }
+function updateBadge() {
+  var n=getErrs().length;
+  var btn=document.getElementById('errNav');
+  var b=btn.querySelector('.badge');
+  if(b) b.parentNode.removeChild(b);
+  if(n>0){ var span=document.createElement('span'); span.className='badge'; span.textContent=n; btn.appendChild(span); }
+}
+
+// ===== NAV =====
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('sec-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(function(b){
+    if(b.getAttribute('onclick') && b.getAttribute('onclick').indexOf("'"+name+"'")>-1) b.classList.add('active');
+  });
+  if(name==='quiz' && qs.shuffled.length===0) initQuiz();
+  if(name==='errors') renderErrors();
+}
+
+// ===== LESSONS =====
+function renderLessons(f) {
+  var grid=document.getElementById('lessonGrid');
+  var detail=document.getElementById('lessonDetail');
+  detail.classList.remove('active');
+  grid.style.display='';
+  var list=f==='all'?LESSONS:LESSONS.filter(function(l){ return l.grade.indexOf(f)>-1; });
+  grid.innerHTML=list.map(function(l){
+    return '<div class="lesson-card" onclick="openLesson('+l.id+')">'
+      +'<div class="lesson-icon">'+l.icon+'</div>'
+      +'<div class="lesson-title">'+l.title+'</div>'
+      +'<div class="lesson-grade"><span>'+l.grade+'</span> анги</div>'
+      +'</div>';
+  }).join('');
+}
+function filterGrade(g,el) {
+  document.querySelectorAll('.grade-btn').forEach(function(b){ b.classList.remove('active'); });
+  el.classList.add('active');
+  renderLessons(g);
+}
+function openLesson(id) {
+  var l=LESSONS.find(function(x){ return x.id===id; });
+  if(!l) return;
+  document.getElementById('lessonGrid').style.display='none';
+  document.getElementById('lessonDetail').classList.add('active');
+  var html='<div class="detail-header">'
+    +'<div class="detail-icon">'+l.icon+'</div>'
+    +'<div class="detail-title">'+l.title+'</div>'
+    +'<div class="detail-badge">📚 '+l.grade+' анги</div>'
+    +'</div>';
+  l.content.forEach(function(b){
+    html+='<div class="content-block"><h3>'+b.h+'</h3>';
+    if(b.p) html+='<p>'+b.p+'</p>';
+    if(b.l) html+='<ul>'+b.l.map(function(i){ return '<li>'+i+'</li>'; }).join('')+'</ul>';
+    if(b.k) html+='<div>'+b.k.map(function(k){ return '<span class="key-term">'+k+'</span>'; }).join('')+'</div>';
+    html+='</div>';
+  });
+  document.getElementById('lessonContent').innerHTML=html;
+}
+function closeLesson() {
+  document.getElementById('lessonGrid').style.display='';
+  document.getElementById('lessonDetail').classList.remove('active');
+}
+
+// ===== QUIZ =====
+function initQuiz() {
+  qs.shuffled=shuffle(QUESTIONS);
+  qs.cur=0; qs.correct=0; qs.wrong=0; qs.answered=false;
+  renderQ(); updateStats();
+}
+function renderQ() {
+  var q=qs.shuffled[qs.cur % qs.shuffled.length];
+  qs.answered=false;
+  document.getElementById('qNum').textContent='Асуулт '+(qs.cur%qs.shuffled.length+1)+' / '+qs.shuffled.length;
+  document.getElementById('qText').textContent=q.q;
+  var labels=['A','B','C','D'];
+  document.getElementById('qChoices').innerHTML=q.c.map(function(ch,i){
+    return '<button class="choice-btn" onclick="answerQ('+i+')">'
+      +'<span class="choice-label">'+labels[i]+'</span>'
+      +'<span>'+ch.substring(3)+'</span></button>';
+  }).join('');
+  var ex=document.getElementById('qExplain');
+  ex.innerHTML=''; ex.classList.remove('show');
+  document.getElementById('qNext').classList.remove('show');
+}
+function answerQ(chosen) {
+  if(qs.answered) return;
+  qs.answered=true;
+  var q=qs.shuffled[qs.cur%qs.shuffled.length];
+  var btns=document.querySelectorAll('#qChoices .choice-btn');
+  btns.forEach(function(b,i){
+    b.disabled=true;
+    if(i===q.a) b.classList.add('correct');
+    if(i===chosen && chosen!==q.a) b.classList.add('wrong');
+  });
+  var ex=document.getElementById('qExplain');
+  ex.innerHTML='<strong>💡 Тайлбар:</strong> '+q.e;
+  ex.classList.add('show');
+  document.getElementById('qNext').classList.add('show');
+  if(chosen===q.a) qs.correct++;
+  else { qs.wrong++; saveErr({ q:q.q, yourAnswer:q.c[chosen], correctAnswer:q.c[q.a], explanation:q.e }); }
+  updateStats();
+}
+function nextQ() {
+  qs.cur++;
+  if(qs.cur%qs.shuffled.length===0) qs.shuffled=shuffle(QUESTIONS);
+  renderQ();
+}
+function updateStats() {
+  var t=qs.correct+qs.wrong;
+  document.getElementById('scoreText').textContent=qs.correct+'/'+t;
+  document.getElementById('sCorrect').textContent=qs.correct;
+  document.getElementById('sWrong').textContent=qs.wrong;
+  document.getElementById('sPct').textContent=t>0?Math.round(qs.correct/t*100)+'%':'—';
+}
+
+// ===== EXAM =====
+function startExam() {
+  es.questions=shuffle(QUESTIONS).slice(0,10);
+  es.cur=0; es.score=0; es.secs=300; es.done=false;
+  document.getElementById('examSetup').style.display='none';
+  document.getElementById('examRun').classList.add('active');
+  document.getElementById('examResult').classList.remove('active');
+  document.getElementById('eTotal').textContent=es.questions.length;
+  renderExamQ(); startTimer();
+}
+function renderExamQ() {
+  var q=es.questions[es.cur];
+  var labels=['A','B','C','D'];
+  document.getElementById('eCur').textContent=es.cur+1;
+  document.getElementById('eBar').style.width=(es.cur/es.questions.length*100)+'%';
+  document.getElementById('eQNum').textContent='Асуулт '+(es.cur+1)+' / '+es.questions.length;
+  document.getElementById('eQText').textContent=q.q;
+  document.getElementById('eChoices').innerHTML=q.c.map(function(ch,i){
+    return '<button class="choice-btn" onclick="answerExam('+i+')">'
+      +'<span class="choice-label">'+labels[i]+'</span>'
+      +'<span>'+ch.substring(3)+'</span></button>';
+  }).join('');
+  var ex=document.getElementById('eExplain');
+  ex.innerHTML=''; ex.classList.remove('show');
+  document.getElementById('eNext').classList.remove('show');
+}
+function answerExam(chosen) {
+  var btns=document.querySelectorAll('#eChoices .choice-btn');
+  if(btns[0].disabled) return;
+  var q=es.questions[es.cur];
+  btns.forEach(function(b,i){
+    b.disabled=true;
+    if(i===q.a) b.classList.add('correct');
+    if(i===chosen && chosen!==q.a) b.classList.add('wrong');
+  });
+  var ex=document.getElementById('eExplain');
+  ex.innerHTML='<strong>💡 Тайлбар:</strong> '+q.e;
+  ex.classList.add('show');
+  if(chosen===q.a) es.score++;
+  else saveErr({ q:q.q, yourAnswer:q.c[chosen], correctAnswer:q.c[q.a], explanation:q.e });
+  var nb=document.getElementById('eNext');
+  nb.textContent=es.cur+1>=es.questions.length?'Дуусгах ✓':'Дараагийн →';
+  nb.classList.add('show');
+}
+function nextExamQ() {
+  es.cur++;
+  if(es.cur>=es.questions.length) finishExam();
+  else renderExamQ();
+}
+function startTimer() {
+  clearInterval(es.timer);
+  es.timer=setInterval(function(){
+    es.secs--;
+    var m=Math.floor(es.secs/60);
+    var s=es.secs%60;
+    var tel=document.getElementById('eTimer');
+    tel.textContent='⏱ '+m+':'+(s<10?'0':'')+s;
+    tel.className='exam-timer '+(es.secs<=60?'warning':'ok');
+    if(es.secs<=0){ clearInterval(es.timer); finishExam(); }
+  },1000);
+}
+function finishExam() {
+  if(es.done) return;
+  es.done=true;
+  clearInterval(es.timer);
+  document.getElementById('examRun').classList.remove('active');
+  var res=document.getElementById('examResult');
+  res.classList.add('active');
+  var pct=Math.round(es.score/es.questions.length*100);
+  var pass=pct>=70;
+  document.getElementById('rCircle').className='result-circle '+(pass?'pass':'fail');
+  document.getElementById('rScore').textContent=es.score;
+  document.getElementById('rTotal').textContent='/'+es.questions.length;
+  document.getElementById('rMsg').textContent=pass?'🎉 Баяр хүргэе!':'📚 Дахин суралц!';
+  document.getElementById('rSub').textContent=es.score+'/'+es.questions.length+' зөв — '+pct+'% — '+(pass?'Тэнцлээ ✅':'Тэнцсэнгүй ❌');
+}
+function restartExam() {
+  clearInterval(es.timer);
+  document.getElementById('examResult').classList.remove('active');
+  document.getElementById('examSetup').style.display='';
+}
+
+// ===== ERRORS =====
+function renderErrors() {
+  var errs=getErrs();
+  var c=document.getElementById('errorsContent');
+  if(errs.length===0){
+    c.innerHTML='<div class="errors-empty"><div class="icon">🎯</div><p>Одоогоор алдаа алга. Тест хий!</p></div>';
+    return;
+  }
+  c.innerHTML='<button class="clear-btn" onclick="clearErrs()">🗑 Бүх алдаа устгах ('+errs.length+')</button>'
+    +errs.map(function(e,i){
+      return '<div class="error-card">'
+        +'<div class="q-number">Асуулт '+(i+1)+'</div>'
+        +'<div class="error-q">'+e.q+'</div>'
+        +'<div class="error-answers">'
+        +'<span class="error-pill your">❌ '+e.yourAnswer+'</span>'
+        +'<span class="error-pill correct">✓ '+e.correctAnswer+'</span>'
+        +'</div>'
+        +'<div class="error-explain">💡 '+e.explanation+'</div>'
+        +'</div>';
+    }).join('');
+}
+
+// ===== INIT =====
+renderLessons('all');
+updateBadge();
+</script>
+</body>
+</html>
